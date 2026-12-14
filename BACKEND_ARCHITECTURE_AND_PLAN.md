@@ -23,11 +23,11 @@ Based on the current mobile prototype in `App.tsx`, **Sanjeevni Setu** is a Mens
 | Layer | Recommended Choice | Why It Fits Sanjeevni Setu |
 | :--- | :--- | :--- |
 | **API Framework** | **Python 3.12 + FastAPI** | Native integration with `scikit-learn` / `pandas` / `numpy` for the planned Random Forest Regressor; async performance, automatic OpenAPI docs, and strict Pydantic validation. |
-| **Database** | **PostgreSQL 16** (SQLite for quick local/test runs) | Strong relational integrity for users, cycles, daily logs, and `JSONB` support for flexible symptom payloads. |
+| **Database** | **SQLite** (PostgreSQL-ready via SQLAlchemy) | Zero-install local database file (`sanjeevni_setu.db`) ideal for a college minor project; easily switchable to PostgreSQL via `DATABASE_URL`. |
 | **ORM & Migrations** | **SQLAlchemy 2.0 (async) + Alembic** | Type-safe models and versioned schema migrations. |
 | **ML Pipeline** | **scikit-learn (`RandomForestRegressor`) + joblib** | Matches the app's stated ML design; lightweight model serialization and reproducible training scripts. |
 | **Auth & Security** | **JWT (Access + Refresh) + Argon2/bcrypt** | Stateless mobile auth with revocable refresh tokens and strong password hashing. |
-| **Containerization** | **Docker & Docker Compose** | One-command local setup for API + PostgreSQL. |
+| **Local Runtime** | **Python `venv` + Uvicorn** | Lightweight local execution without Docker or external database servers. |
 
 > **Alternative Stack Option:** If you strongly prefer **Node.js (Express/NestJS + Prisma)** for the main REST API, the Random Forest model would run in a small companion **Python FastAPI ML microservice**. A unified FastAPI backend is recommended first to keep deployment and development simple for a student project.
 
@@ -57,7 +57,7 @@ flowchart LR
     WELL --> ML
     INSIGHT --> ML
 
-    AUTH --> DB[("PostgreSQL")]
+    AUTH --> DB[("SQLite (or PostgreSQL)")]
     CYCLE --> DB
     WELL --> DB
     INSIGHT --> DB
@@ -103,8 +103,7 @@ SanjeevniSetu/                        # Outer workspace folder
         ├── alembic/                  # Database migrations
         ├── tests/                    # Pytest unit & API integration tests
         ├── .env.example              # Safe template of env vars (never commit real .env)
-        ├── Dockerfile
-        ├── docker-compose.yml
+        ├── requirements.txt          # Python dependencies for venv
         └── pyproject.toml
 ```
 
@@ -273,9 +272,9 @@ Because menstrual and physiological health data are highly sensitive:
 ## 8. Phased Implementation Plan
 
 ### Phase 0 — Decisions, Git Hygiene & Project Skeleton
-- Confirm stack (**Unified FastAPI + PostgreSQL** vs. **Node.js + Python ML service**) and hosting preference (local Docker vs. cloud deployment).
+- Confirm lightweight stack (**FastAPI + SQLite + Python `venv`**, no Docker needed for local development).
 - Update `.gitignore` at the Git root to exclude `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`, local `.db` files, and `.env` so secrets and virtual environments are never pushed to `https://github.com/AdwitiyaVerma/SanjeevniSetu`.
-- Initialize `backend/` inside the Git root with `pyproject.toml`, `.env.example`, FastAPI app, Pydantic settings, `Dockerfile`, `docker-compose.yml` (FastAPI + Postgres), and Pytest setup.
+- Initialize `backend/` inside the Git root with `requirements.txt`, `pyproject.toml`, `.env.example`, FastAPI app, Pydantic settings, SQLite async DB setup, and Pytest setup.
 - **Exit Criteria:** `GET /health` returns `200 OK` with live DB connectivity check, and `git status` shows only clean, trackable files.
 
 ### Phase 1 — Database, Auth & Consent
