@@ -66,42 +66,46 @@ flowchart LR
 
 ### 3.2 Proposed Repository Layout
 
-Place the backend alongside the existing React Native app directory so both live cleanly in the workspace:
+The Git repository (`origin` → `https://github.com/AdwitiyaVerma/SanjeevniSetu`, branch `main`) is rooted at `SanjeevniSetu\SanjeevniSetu\` (the inner folder containing `.git`, `App.tsx`, and `package.json`). Therefore, **`backend/` must live inside this Git root** so all backend code, migrations, and docs are tracked and pushed to the repository:
 
 ```text
-SanjeevniSetu/                    # Workspace root
-├── SanjeevniSetu/                # Existing React Native mobile app
-│   ├── App.tsx
-│   ├── src/
-│   │   ├── screens/
-│   │   └── services/             # (To add) Typed API client & auth storage
-│   └── BACKEND_ARCHITECTURE_AND_PLAN.md
-└── backend/                      # (To create) FastAPI + ML backend
-    ├── app/
-    │   ├── main.py               # FastAPI entrypoint, CORS, middleware, healthcheck
-    │   ├── core/
-    │   │   ├── config.py         # Environment settings (Pydantic Settings)
-    │   │   ├── security.py       # JWT creation/verification, password hashing
-    │   │   └── database.py       # Async SQLAlchemy engine & session dependency
-    │   ├── models/               # SQLAlchemy ORM models
-    │   ├── schemas/              # Pydantic request/response schemas
-    │   ├── routers/              # v1 API route handlers
-    │   │   ├── auth.py
-    │   │   ├── cycles.py
-    │   │   ├── stress.py
-    │   │   ├── wellness.py
-    │   │   └── insights.py
-    │   ├── services/             # Business logic (cycle math, predictions, insights)
-    │   └── ml/
-    │       ├── features.py       # Feature engineering (rolling baselines, cycle phase)
-    │       ├── predictor.py      # Model loader & stress inference
-    │       ├── train.py          # Offline training & evaluation script
-    │       └── artifacts/        # Versioned .joblib model files + metadata.json
-    ├── alembic/                  # Database migrations
-    ├── tests/                    # Pytest unit & API integration tests
-    ├── Dockerfile
-    ├── docker-compose.yml
-    └── pyproject.toml
+SanjeevniSetu/                        # Outer workspace folder
+└── SanjeevniSetu/                    # Git root (origin: AdwitiyaVerma/SanjeevniSetu)
+    ├── .git/
+    ├── .gitignore                    # (To update) Add Python, .venv, .env, pytest ignores
+    ├── App.tsx                       # Existing React Native mobile app
+    ├── package.json
+    ├── src/
+    │   ├── screens/
+    │   └── services/                 # (To add) Typed API client & auth storage
+    ├── BACKEND_ARCHITECTURE_AND_PLAN.md
+    └── backend/                      # (To create inside Git root) FastAPI + ML backend
+        ├── app/
+        │   ├── main.py               # FastAPI entrypoint, CORS, middleware, healthcheck
+        │   ├── core/
+        │   │   ├── config.py         # Environment settings (Pydantic Settings)
+        │   │   ├── security.py       # JWT creation/verification, password hashing
+        │   │   └── database.py       # Async SQLAlchemy engine & session dependency
+        │   ├── models/               # SQLAlchemy ORM models
+        │   ├── schemas/              # Pydantic request/response schemas
+        │   ├── routers/              # v1 API route handlers
+        │   │   ├── auth.py
+        │   │   ├── cycles.py
+        │   │   ├── stress.py
+        │   │   ├── wellness.py
+        │   │   └── insights.py
+        │   ├── services/             # Business logic (cycle math, predictions, insights)
+        │   └── ml/
+        │       ├── features.py       # Feature engineering (rolling baselines, cycle phase)
+        │       ├── predictor.py      # Model loader & stress inference
+        │       ├── train.py          # Offline training & evaluation script
+        │       └── artifacts/        # Versioned .joblib model files + metadata.json
+        ├── alembic/                  # Database migrations
+        ├── tests/                    # Pytest unit & API integration tests
+        ├── .env.example              # Safe template of env vars (never commit real .env)
+        ├── Dockerfile
+        ├── docker-compose.yml
+        └── pyproject.toml
 ```
 
 ---
@@ -268,10 +272,11 @@ Because menstrual and physiological health data are highly sensitive:
 
 ## 8. Phased Implementation Plan
 
-### Phase 0 — Decisions & Project Skeleton
+### Phase 0 — Decisions, Git Hygiene & Project Skeleton
 - Confirm stack (**Unified FastAPI + PostgreSQL** vs. **Node.js + Python ML service**) and hosting preference (local Docker vs. cloud deployment).
-- Initialize `backend/` with `pyproject.toml`, FastAPI app, Pydantic settings, `Dockerfile`, `docker-compose.yml` (FastAPI + Postgres), and Pytest setup.
-- **Exit Criteria:** `GET /health` returns `200 OK` with live DB connectivity check.
+- Update `.gitignore` at the Git root to exclude `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`, local `.db` files, and `.env` so secrets and virtual environments are never pushed to `https://github.com/AdwitiyaVerma/SanjeevniSetu`.
+- Initialize `backend/` inside the Git root with `pyproject.toml`, `.env.example`, FastAPI app, Pydantic settings, `Dockerfile`, `docker-compose.yml` (FastAPI + Postgres), and Pytest setup.
+- **Exit Criteria:** `GET /health` returns `200 OK` with live DB connectivity check, and `git status` shows only clean, trackable files.
 
 ### Phase 1 — Database, Auth & Consent
 - Create SQLAlchemy models and initial Alembic migration.
@@ -303,6 +308,9 @@ Because menstrual and physiological health data are highly sensitive:
   - Connect Home, Cycle Calendar, Stress Check-in, and Insights screens to live `/api/v1/*` endpoints with loading & offline error handling.
   - Replace hardcoded `Day 12`, `5.8/10`, `7.2 hrs`, and `6,420` placeholders with API responses (and prepare Health Connect bridge hooks).
 - **Exit Criteria:** End-to-end flow works on Android/iOS emulator against local backend (`Register -> Consent -> Log Period -> Sync Wellness -> Estimate Stress -> View Insights`).
+
+### Git & Push Workflow
+- All backend and frontend changes stay inside the Git root (`SanjeevniSetu\SanjeevniSetu\`) and are verified with tests/lint before committing and pushing to `origin/main` (`https://github.com/AdwitiyaVerma/SanjeevniSetu`).
 
 ---
 
